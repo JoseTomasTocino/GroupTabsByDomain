@@ -7,7 +7,12 @@
  * @param {ReturnType<import('../core/groupingPlanner.js').buildGroupingPlan>} plan
  * @param {typeof chrome} [chromeApi]
  */
-export async function executeWindowGroupingPlan(plan, chromeApi = chrome) {
+export async function executeWindowGroupingPlan(plan, chromeApi = null) {
+  const createWindow = (opts) =>
+    chromeApi ? chromeApi.windows.create(opts) : chrome.windows.create(opts);
+  const moveTabs = (tabIds, opts) =>
+    chromeApi ? chromeApi.tabs.move(tabIds, opts) : chrome.tabs.move(tabIds, opts);
+
   let windowsCreated = 0;
   let tabsMoved = 0;
   const errors = [];
@@ -20,7 +25,7 @@ export async function executeWindowGroupingPlan(plan, chromeApi = chrome) {
     const [firstTabId, ...restTabIds] = bucket.tabIds;
 
     try {
-      const createdWindow = await chromeApi.windows.create({
+      const createdWindow = await createWindow({
         tabId: firstTabId,
         focused: false,
       });
@@ -35,7 +40,7 @@ export async function executeWindowGroupingPlan(plan, chromeApi = chrome) {
 
       if (restTabIds.length > 0) {
         try {
-          await chromeApi.tabs.move(restTabIds, {
+          await moveTabs(restTabIds, {
             windowId: createdWindow.id,
             index: -1,
           });
@@ -44,7 +49,7 @@ export async function executeWindowGroupingPlan(plan, chromeApi = chrome) {
           // If one tab in the batch was closed mid-flight, fall back to moving individually.
           for (const tabId of restTabIds) {
             try {
-              await chromeApi.tabs.move(tabId, {
+              await moveTabs(tabId, {
                 windowId: createdWindow.id,
                 index: -1,
               });

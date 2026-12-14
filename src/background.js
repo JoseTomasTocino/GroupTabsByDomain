@@ -11,23 +11,15 @@ import { executeWindowGroupingPlan } from './strategies/windowStrategy.js';
  */
 async function collectScopedTabs(scope, currentWindowId) {
   if (scope === 'all') {
-    const windows = await chrome.windows.getAll({
-      populate: true,
-      windowTypes: ['normal'],
-    });
-
-    const tabs = [];
-    for (const win of windows) {
-      if (win.incognito || !Array.isArray(win.tabs)) continue;
-      tabs.push(...win.tabs);
-    }
+    const queriedTabs = await chrome.tabs.query({ windowType: 'normal' });
+    const tabs = queriedTabs.filter((tab) => !tab.incognito);
     return { tabs, isIncognitoWindow: false };
   }
 
   let targetWindow = null;
   if (typeof currentWindowId === 'number') {
     try {
-      targetWindow = await chrome.windows.get(currentWindowId, { populate: true });
+      targetWindow = await chrome.windows.get(currentWindowId);
     } catch {
       targetWindow = null;
     }
@@ -35,7 +27,6 @@ async function collectScopedTabs(scope, currentWindowId) {
 
   if (!targetWindow) {
     targetWindow = await chrome.windows.getLastFocused({
-      populate: true,
       windowTypes: ['normal'],
     });
   }
@@ -48,8 +39,9 @@ async function collectScopedTabs(scope, currentWindowId) {
     return { tabs: [], isIncognitoWindow: true };
   }
 
+  const tabs = await chrome.tabs.query({ windowId: targetWindow.id });
   return {
-    tabs: Array.isArray(targetWindow.tabs) ? targetWindow.tabs : [],
+    tabs: tabs.filter((tab) => !tab.incognito),
     isIncognitoWindow: false,
   };
 }
@@ -62,7 +54,7 @@ async function executePlanByMode(plan) {
   switch (plan.options.mode) {
     case 'windows':
     default:
-      return executeWindowGroupingPlan(plan, chrome);
+      return executeWindowGroupingPlan(plan);
   }
 }
 
