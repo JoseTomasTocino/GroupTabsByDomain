@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Group Tabs by Domain</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="header-title-row">
+          <img src="../../icons/icon48.png" alt="" class="logo" width="24" height="24" />
+          <h1>Group Tabs by Domain</h1>
+        </div>
+        <p class="subtitle">Organize tabs into separate browser windows per domain.</p>
+      </header>
+
+      <form id="options-form" class="options-form">
+        <fieldset class="option-group">
+          <legend>Scope</legend>
+          <label class="radio-option">
+            <input type="radio" name="scope" value="current" checked />
+            <span>Group tabs in current window</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="scope" value="all" />
+            <span>Group tabs in all windows</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="option-group">
+          <legend>Single-tab domains</legend>
+          <label class="radio-option">
+            <input type="radio" name="singleTabDomains" value="together" checked />
+            <span>Group together in one window</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="singleTabDomains" value="standalone" />
+            <span>Each in a standalone window</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="option-group">
+          <legend>Existing tab groups</legend>
+          <label class="radio-option">
+            <input type="radio" name="tabGroups" value="keep" checked />
+            <span>Keep tab groups together</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="tabGroups" value="split" />
+            <span>Split tab groups by domain</span>
+          </label>
+        </fieldset>
+      </form>
+
+      <section class="preview-card" aria-live="polite">
+        <p id="summary-text" class="summary-text">Scanning open tabs…</p>
+        <p id="skipped-text" class="skipped-text" hidden></p>
+      </section>
+
+      <p class="rules-note">
+        Pinned tabs stay untouched. Special URLs (<code>chrome://</code>, etc.) are grouped together. Incognito windows are ignored.
+      </p>
+
+      <div class="actions">
+        <button id="group-btn" type="button" class="btn btn-primary" disabled>
+          Group Tabs…
+        </button>
+      </div>
+
+      <p id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></p>
+    </main>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <div class="dialog-content">
+        <h1 id="confirm-title" class="dialog-title">Confirm Tab Grouping</h1>
+        <p id="confirm-summary" class="dialog-summary"></p>
+        <ul id="confirm-bucket-list" class="bucket-list"></ul>
+        <form method="dialog" class="dialog-actions">
+          <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+          <button type="submit" value="confirm" class="btn btn-primary">Confirm &amp; Group</button>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
